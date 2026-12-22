@@ -16,10 +16,11 @@ import { requireSession } from "@/lib/auth/session";
 import { getProjectRow } from "@/lib/core/projects";
 import { mapOf } from "@/lib/core/map";
 import { canDispatch, mapWorkflows, type ProjectMap } from "@/lib/map/model";
-import { ProviderError } from "@/lib/providers/errors";
+import { ProviderError, ProviderPermissionError } from "@/lib/providers/errors";
 import {
   FLEET_RUNS_ON,
   dispatchWorkflow,
+  getRepositoryFacts,
   rerunFailedJobs,
   setRunsOn,
 } from "@/lib/providers/github/actions";
@@ -138,13 +139,18 @@ export async function setRunnerAction(
 
   const map = await repositoryFor(session.workspaceId, projectId);
   if ("error" in map) return { ok: false, message: map.error };
-  if (target === "fleet" && !fleetServes(fleetConfig(), map)) {
-    return { ok: false, message: "The fleet runs only its owner's private repositories." };
-  }
 
-  const failed = await withWriteToken(session.workspaceId, map.key, (token) =>
-    setRunsOn(token, map.key, target === "fleet" ? FLEET_RUNS_ON : null),
-  );
+  const failed = await withWriteToken(session.workspaceId, map.key, async (token) => {
+    // Asked of GitHub now, not of the map: a repository made public since the
+    // import would otherwise let fork code onto the fleet's runners.
+    if (target === "fleet" && !fleetServes(fleetConfig(), await getRepositoryFacts(token, map.key))) {
+      throw new ProviderPermissionError(
+        "The fleet runs only its owner's private repositories, and GitHub says this is not one.",
+        "github",
+      );
+    }
+    await setRunsOn(token, map.key, target === "fleet" ? FLEET_RUNS_ON : null);
+  });
   if (failed) return failed;
   refresh(session.workspaceId, projectId, map.key);
   return {

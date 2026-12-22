@@ -31,15 +31,26 @@ export function fleetConfig(): FleetConfig | null {
   return { url: url.replace(/\/+$/, ""), owner };
 }
 
-/** The fleet serves its owner's private repositories only: fork code must never run on it. */
+/**
+ * The fleet serves its owner's private, non-fork repositories only: untrusted
+ * code must never run on it. Pass facts read from GitHub at the time of the
+ * request; a stored map record can be stale or wrong and is not a boundary.
+ */
 export function fleetServes(
   config: FleetConfig | null,
-  repo: { owner?: string; visibility?: string },
+  repo: { owner: string; private: boolean; fork: boolean } | null,
 ): boolean {
   return Boolean(
+    config && repo && repo.private && !repo.fork && repo.owner.toLowerCase() === config.owner.toLowerCase(),
+  );
+}
+
+/** Whether to show the switch at all. A hint from the map; the action asks GitHub again. */
+export function fleetMayServe(config: FleetConfig | null, map: { key: string; visibility?: string }): boolean {
+  return Boolean(
     config &&
-      repo.owner?.toLowerCase() === config.owner.toLowerCase() &&
-      repo.visibility === "private",
+      map.visibility === "private" &&
+      map.key.split("/")[0]?.toLowerCase() === config.owner.toLowerCase(),
   );
 }
 

@@ -48,6 +48,7 @@ allows it on one of the repository's flow branches, re-run a failed run's failed
 jobs, and switch `RUNS_ON`. Each action checks that the repository belongs to a
 project in the caller's workspace before any token is used. The fleet switch is
 offered only for its owner's private repositories, because fork code must never
-run there.
+run there. The map only decides whether the button shows; pressing it asks GitHub
+for the repository's current owner, visibility and fork status first.
 
 These use the `repo` scope of the connected GitHub account.

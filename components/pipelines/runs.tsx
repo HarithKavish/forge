@@ -5,7 +5,7 @@ import { PlatformIcon } from "@/components/ui/platform-icon";
 import { relativeTime } from "@/lib/format";
 import { canDispatch, mapWorkflows, type ProjectMap } from "@/lib/map/model";
 import { triggerText } from "@/lib/map/vocab";
-import { fleetConfig, fleetServes } from "@/lib/pipelines/fleet";
+import { fleetConfig, fleetMayServe } from "@/lib/pipelines/fleet";
 import { latestByWorkflow, liveRepoState, type LiveRepoState } from "@/lib/pipelines/live";
 import type { FleetPipelineState, FleetStep, WorkflowRun } from "@/lib/providers/github/actions";
 import { RerunFailed, RunWorkflow, RunnerSwitch } from "./controls";
@@ -129,7 +129,7 @@ export async function LivePipelines({
       .map((file) => ({ file, pipeline: "New since the map" })),
   ];
   const branches = runBranches(map);
-  const canSwitch = state.canWrite && fleetServes(fleetConfig(), map) && state.runner !== "unknown";
+  const canSwitch = state.canWrite && fleetMayServe(fleetConfig(), map) && state.runner !== "unknown";
 
   return (
     <SectionCard

@@ -164,6 +164,17 @@ export async function getRunsOn(token: string, repo: string, signal?: AbortSigna
   return data.value ?? null;
 }
 
+/** Who owns a repository and who can see it, from GitHub at this moment. Null when it can't be seen. */
+export async function getRepositoryFacts(
+  token: string,
+  repo: string,
+): Promise<{ owner: string; private: boolean; fork: boolean } | null> {
+  const response = await call(token, "GET", `/repos/${repo}`);
+  if (response.status === 404) return null;
+  const data = (await response.json()) as { owner?: { login?: string }; private?: boolean; fork?: boolean };
+  return { owner: data.owner?.login ?? "", private: data.private === true, fork: data.fork !== false };
+}
+
 /** The two variables that choose where a repository's CI runs. Other variables are never kept. */
 export async function getCiVariables(
   token: string,
