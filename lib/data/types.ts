@@ -10,6 +10,8 @@
  * in `activityReason`, and cost always travels with an accuracy label.
  */
 
+import type { ProjectMap } from "@/lib/map/model";
+
 export type StatusLevel = "healthy" | "warning" | "error" | "unknown";
 export type ActivityState =
   | "active"
@@ -82,6 +84,8 @@ export interface Project {
   healthStatus: StatusLevel;
   createdAt: string;
   lastActivityAt?: string;
+  /** The projects-map record, when this project came from (or joined) the map. */
+  map?: ProjectMap;
 }
 
 export interface Environment {
