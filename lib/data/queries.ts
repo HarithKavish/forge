@@ -42,6 +42,8 @@ import {
   type ResourceView,
 } from "@/lib/core/resources";
 import { getProvider, listProviderInfo, providerName } from "@/lib/providers/catalogue";
+import { mapOf } from "@/lib/core/map";
+import { mapHaystack } from "@/lib/map/model";
 import type {
   AgentSession,
   Alert,
@@ -126,6 +128,7 @@ function toProject(row: ProjectRow): Project {
     status: row.status,
     healthStatus: row.healthStatus,
     createdAt: row.createdAt.toISOString(),
+    map: mapOf(row),
   };
 }
 
@@ -245,7 +248,8 @@ export async function listProjects(
     .filter((p) => {
       if (filters.status && filters.status !== "all" && p.status !== filters.status) return false;
       if (search) {
-        return `${p.name} ${p.description} ${p.slug}`.toLowerCase().includes(search);
+        const haystack = `${p.name} ${p.description} ${p.slug} ${p.map ? mapHaystack(p.map) : ""}`.toLowerCase();
+        return search.split(/\s+/).every((word) => haystack.includes(word));
       }
       return true;
     })

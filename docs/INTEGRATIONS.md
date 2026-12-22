@@ -55,8 +55,9 @@ GITHUB_OAUTH_CLIENT_SECRET
 | `read:user` | Labels the connection |
 
 `repo` grants **read and write**. GitHub's OAuth Apps have no read-only variant
-of it, so the grant is broader than what Forge uses — Forge only ever issues GET
-requests. The connect screen states this rather than burying it.
+of it, so the grant is broader than what Forge uses — Discovery
+only issues GET requests; the Pipelines page also starts and re-runs workflows and
+sets the `RUNS_ON` variable, each on an explicit click ([MAP.md](MAP.md)). The connect screen states this rather than burying it.
 
 A GitHub **App** (rather than an OAuth App) supports `Contents: Read-only` and
 per-repository selection, and is what Vercel's GitHub integration uses. It was
