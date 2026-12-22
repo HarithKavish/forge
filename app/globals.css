@@ -704,3 +704,10 @@ textarea:focus-visible,
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Outside every layer on purpose: the shared design system's `a { color: inherit }`
+   is unlayered, so it beats any layered rule and left link-buttons with light text
+   on a light accent in dark mode. */
+a.btn--primary {
+  color: var(--surface-strong);
+}

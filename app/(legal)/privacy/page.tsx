@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <li>Forge stores your name and an identifier from your HarithKavish account.</li>
           <li>
             When you connect a platform, Forge stores an encrypted access token
-            and a read-only inventory of what it finds there.
+            and an inventory of what it finds there.
           </li>
           <li>There are no analytics, no tracking, and no advertising.</li>
           <li>Nothing is sold, and nothing is shared with anyone.</li>
@@ -77,10 +77,18 @@ export default function PrivacyPage() {
           platform metadata such as language or visibility.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Forge only ever issues read requests. It does not create, modify or
-          delete anything in your connected accounts. It does not read the
+          Discovery only issues read requests. The single exception is
+          pipelines, and only when you press the button: Forge can start or
+          re-run a GitHub Actions workflow, and set the repository variable that
+          chooses its runners. It never deletes anything in your connected
+          accounts. It reads recent workflow runs, commit statuses and the two
+          Actions variables that choose where CI runs, and does not read the
           contents of your repositories, files, databases or environment
           variables.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          If you import a projects map, its contents are stored in your
+          workspace only.
         </p>
 
         <h3 className="mt-4 text-[0.95rem] font-[650]">What Forge does not collect</h3>

@@ -150,8 +150,7 @@ export default async function WorkspaceSettingsPage() {
               The map file (<span className="font-mono text-[0.8rem]">data.json</span>) lists every
               repository and local project with its delivery chain, verdict and ecosystem
               membership. Each entry becomes a project here. Importing again updates those projects
-              in place; a verdict or summary you changed in Forge since the last import is kept, and
-              no project is ever deleted. The file stays private: it goes into this workspace and
+              in place; anything you classified in Forge is kept, and no project is ever deleted. The file stays private: it goes into this workspace and
               nowhere else.
             </p>
             <MapImportForm />

@@ -218,7 +218,9 @@ Each step ships deployable.
 Organizations and roles beyond `owner`; the dependency graph UI (the table
 exists, nothing writes to it); natural-language search; automatic project
 inference; any destructive provider action. Forge reads, organizes and
-analyses — the only write it offers is a link to the provider's own console.
+analyses. Its only provider writes are pipeline controls (start a workflow,
+re-run a failure, choose runners), each an explicit click; see [MAP.md](MAP.md).
+Everything else is a link to the provider's own console.
 
 ## 12. Open questions
 

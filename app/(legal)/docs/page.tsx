@@ -23,9 +23,10 @@ export default function DocsPage() {
         <p className="eyebrow mb-2">Documentation</p>
         <h1 className="title-xl">Connecting a platform</h1>
         <p className="mt-2 text-pretty text-muted">
-          Forge discovers what your projects are built on. Every connector is
-          read-only: Forge reads an inventory, and never changes anything in the
-          account it is connected to.
+          Forge discovers what your projects are built on. Connecting
+          one only reads an inventory. The one thing Forge can change is a GitHub
+          pipeline, and only when you press the button: start a workflow, re-run
+          a failure, or choose its runners.
         </p>
       </header>
 

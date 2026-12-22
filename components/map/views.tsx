@@ -365,7 +365,7 @@ export function SystemsView({
         dimmed, not removed, so the shape stays true.
       </ViewLead>
       {hubs.length === 0 ? <p className="text-sm text-muted">No systems in this map.</p> : null}
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         {hubs.map((hub) => {
           const system = hub.map.system!;
           const members = system.members
@@ -531,8 +531,12 @@ export function TableView({
             const last = p.lastActivityAt ?? p.map.lastReal ?? undefined;
             return (
               <tr key={p.id}>
-                <td className="whitespace-nowrap">
-                  <Link href={`/projects/${p.id}`} className="font-[650] hover:underline">
+                <td>
+                  <Link
+                    href={`/projects/${p.id}`}
+                    title={p.map.name}
+                    className="block max-w-[13rem] truncate font-[650] hover:underline"
+                  >
                     {p.map.name}
                   </Link>
                 </td>

@@ -116,13 +116,6 @@ export function liveRepoState(workspaceId: string, map: ProjectMap): Promise<Liv
   )();
 }
 
-/** Something the latest run of any workflow, or the fleet's pipeline, says is broken. */
-export function liveFailures(state: LiveRepoState): number {
-  const runs = [...latestByWorkflow(state.runs).values()].filter((r) => r.conclusion === "failure").length;
-  const bad = (s?: { state: string }) => s?.state === "failure" || s?.state === "error";
-  return runs + state.fleet.filter((f) => bad(f.checks) || bad(f.deploy)).length;
-}
-
 /** The latest run of each workflow file, newest first. */
 export function latestByWorkflow(runs: WorkflowRun[]): Map<string, WorkflowRun> {
   const latest = new Map<string, WorkflowRun>();

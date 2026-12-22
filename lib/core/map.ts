@@ -82,15 +82,17 @@ export async function importProjectMaps(
     const row = byKey.get(map.key);
     if (row) {
       const previous = mapOf(row);
-      // A classification edited in Forge since the last import wins over the file.
+      // Forge is where classification is maintained: once edited here, it always
+      // wins over the file. The file still refreshes every collected fact.
       const merged: ProjectMap =
-        previous?.editedAt && previous.editedAt > map.importedAt
+        previous?.editedAt
           ? {
               ...map,
               verdict: previous.verdict,
               cluster: previous.cluster,
               summary: previous.summary,
               action: previous.action,
+              membership: previous.membership,
               editedAt: previous.editedAt,
             }
           : map;

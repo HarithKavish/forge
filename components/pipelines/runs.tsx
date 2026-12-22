@@ -23,8 +23,41 @@ function runTone(run: WorkflowRun): [Tone, string] {
 export function RunPill({ run }: { run: WorkflowRun }) {
   const [tone, label] = runTone(run);
   return (
-    <a href={run.url} target="_blank" rel="noopener noreferrer" className={`pill pill--${tone}`} title={`${run.name} #${run.runNumber} on ${run.branch ?? "?"}`}>
-      {label}
+    <a href={run.url} target="_blank" rel="noopener noreferrer" title={`${run.name} #${run.runNumber} on ${run.branch ?? "?"}`}>
+      <span className={`pill pill--${tone}`}>{label}</span>
+    </a>
+  );
+}
+
+const TONE_MARK: Record<Tone, [string, string]> = {
+  healthy: ["text-healthy", "keep"],
+  error: ["text-error", "redundant"],
+  syncing: ["text-warning", "clock"],
+  neutral: ["text-faint", "none"],
+};
+
+/** One workflow in a dense list: a mark and its file, spelled out only when it failed. */
+export function RunMark({ run }: { run: WorkflowRun }) {
+  const [tone, label] = runTone(run);
+  const [colour, icon] = TONE_MARK[tone];
+  return (
+    <a
+      href={run.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`${run.name}: ${label} on ${run.branch ?? "?"}, ${relativeTime(run.createdAt)}`}
+      className="inline-flex items-center gap-1 text-[0.82rem] hover:underline"
+    >
+      <span className={colour}>
+        <PlatformIcon name={icon} size={12} />
+      </span>
+      <span className={tone === "error" ? "text-error" : "text-muted"}>{run.workflowFile.replace(/\.ya?ml$/, "")}</span>
+      <span className="sr-only">{label}</span>
+      {tone === "error" || tone === "syncing" ? (
+        <span className="text-xs text-faint">
+          {label} {relativeTime(run.createdAt)}
+        </span>
+      ) : null}
     </a>
   );
 }
@@ -64,7 +97,9 @@ export function runBranches(map: ProjectMap): string[] {
   const flow = Object.entries(map.flow ?? {})
     .filter(([, exists]) => exists)
     .map(([branch]) => branch);
-  return [...new Set([map.defaultBranch ?? "main", ...flow])];
+  const all = [...new Set([map.defaultBranch ?? "main", ...flow])];
+  // The branch that ships comes first, so a deploy is not started from unreleased work by default.
+  return all.sort((a, b) => Number(b === "main") - Number(a === "main"));
 }
 
 export function runnerText(state: LiveRepoState): string {

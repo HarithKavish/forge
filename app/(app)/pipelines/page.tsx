@@ -7,13 +7,13 @@ import { listProjects } from "@/lib/data/queries";
 import { pluralize, relativeTime } from "@/lib/format";
 import { hasDeliveryProblem, mapHaystack } from "@/lib/map/model";
 import { fleetConfig, fleetStatus } from "@/lib/pipelines/fleet";
-import { latestByWorkflow, liveFailures, liveRepoState } from "@/lib/pipelines/live";
+import { latestByWorkflow, liveRepoState } from "@/lib/pipelines/live";
 import { EmptyState, MetricTile, PageHeader, SectionCard } from "@/components/ui/page";
 import { SearchField, SelectFilter } from "@/components/ui/filters";
 import { ViewTabs } from "@/components/ui/tabs";
 import { PlatformIcon } from "@/components/ui/platform-icon";
 import { VerdictIcon } from "@/components/map/bits";
-import { FleetPipelineLine, PipelinesLoading, RunPill } from "@/components/pipelines/runs";
+import { FleetPipelineLine, PipelinesLoading, RunMark } from "@/components/pipelines/runs";
 import type { MappedProject } from "@/components/map/views";
 
 export const metadata: Metadata = { title: "Pipelines" };
@@ -109,29 +109,28 @@ export default async function PipelinesPage({ searchParams }: { searchParams: Pr
 async function LiveRow({ workspaceId, project }: { workspaceId: string; project: MappedProject }) {
   const state = await liveRepoState(workspaceId, project.map);
   if (state.error) return <span className="text-sm text-muted">{state.error}</span>;
-  const latest = [...latestByWorkflow(state.runs).values()].slice(0, 6);
-  const failures = liveFailures(state);
+  const latest = [...latestByWorkflow(state.runs).values()].sort(
+    (a, b) => Number(b.conclusion === "failure") - Number(a.conclusion === "failure"),
+  );
+  const newest = state.runs[0];
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {state.fleet.map((f) => <FleetPipelineLine key={f.branch} repo={project.map.key} pipeline={f} />)}
-      {latest.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          {latest.map((run) => (
-            <span key={run.id} className="inline-flex items-center gap-1.5 text-[0.82rem]">
-              <RunPill run={run} />
-              <span className="text-muted">{run.workflowFile}</span>
-              <span className="text-xs text-faint">{relativeTime(run.createdAt)}</span>
-            </span>
-          ))}
-        </div>
-      ) : state.fleet.length === 0 ? (
-        <span className="text-sm text-faint">No recent runs.</span>
-      ) : null}
-      {state.runner === "fleet" || failures > 0 ? (
-        <p className="text-xs text-faint">
-          {[failures > 0 ? `${failures} failing now` : "", state.runner === "fleet" ? "Actions jobs run on your fleet" : ""].filter(Boolean).join(" · ")}
-        </p>
-      ) : null}
+      {state.fleet.map((f) => (
+        <FleetPipelineLine key={f.branch} repo={project.map.key} pipeline={f} />
+      ))}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {latest.map((run) => (
+          <RunMark key={run.id} run={run} />
+        ))}
+        <span className="text-xs text-faint md:ml-auto">
+          {[
+            newest ? `last run ${relativeTime(newest.createdAt)}` : state.fleet.length ? "" : "No recent runs",
+            state.runner === "fleet" ? "jobs on your fleet" : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </div>
     </div>
   );
 }

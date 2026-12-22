@@ -42,13 +42,13 @@ export default async function ProjectLayout({
       <PageHeader
         eyebrow={
           project.map
-            ? `${project.map.owner ?? "Only on your PC"} · ${project.map.cluster.label}`
+            ? [project.map.owner, project.map.cluster.label].filter(Boolean).join(" · ")
             : project.status === "archived"
               ? "Archived project"
               : "Project"
         }
         title={project.name}
-        description={project.description}
+        description={project.map?.summary || project.map?.description || project.description}
         actions={
           <>
             {project.map?.github ? (
@@ -88,7 +88,7 @@ export default async function ProjectLayout({
           {project.monthlyCost > 0 ? ` · ${money(project.monthlyCost)}/month` : ""}
         </span>
         <span className="text-sm text-faint">
-          Last activity {relativeTime(project.lastActivityAt, "not recorded")}
+          Last activity {relativeTime(project.lastActivityAt ?? project.map?.lastReal ?? undefined, "not recorded")}
         </span>
       </div>
 

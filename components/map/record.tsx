@@ -64,9 +64,7 @@ export function MapRecord({
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <SectionCard title="About">
         <div className="flex flex-col gap-5">
-          <p className="max-w-[72ch] text-pretty leading-relaxed">
-            {map.summary || map.description || "No summary yet."}
-          </p>
+          {map.summary || map.description ? null : <p className="text-muted">No summary yet.</p>}
           {map.action ? (
             <div className="surface-inset px-4 py-3 text-sm">
               <span className="font-[650]">Next: </span>

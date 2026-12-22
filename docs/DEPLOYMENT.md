@@ -4,16 +4,15 @@ Target: **https://forge.harithkavish.com**
 
 ## What this build needs
 
-**No environment variables.** The UI phase runs entirely on the mock data layer
-in `lib/mock/` — nothing in the page graph imports `lib/db`, `lib/env` or
-`lib/crypto`, so `DATABASE_URL`, `AUTH_SECRET` and `FORGE_ENCRYPTION_KEYS` are
-not read at build or request time. They become required when the database and
-provider adapters are wired up.
+The variables in [.env.example](../.env.example), set on the Vercel project.
+`next build` needs `DATABASE_URL` to be present, though any well-formed URL does.
 
-Optional now, worth setting so metadata and absolute URLs are right:
+Optional, for the Pipelines page (neither is a secret; without them Forge shows
+no fleet and offers no runner switch):
 
 ```
-NEXT_PUBLIC_APP_URL = https://forge.harithkavish.com
+CI_FLEET_URL   = https://ci-fleet.<account>.workers.dev
+CI_FLEET_OWNER = <the GitHub account the fleet serves>
 ```
 
 ## First deploy
@@ -42,46 +41,13 @@ for new projects. That is fine and does not need changing: the setting is
 ssoProtection: { deploymentType: "all_except_custom_domains" }
 ```
 
-so the custom domain is exempt and will serve publicly the moment DNS points at
-Vercel. Use `npx vercel curl <url>` to fetch the protected `*.vercel.app` URL
+so the custom domain is exempt and will serve publicly to anyone. Use `npx vercel curl <url>` to fetch the protected `*.vercel.app` URL
 from a terminal.
 
-## The one remaining step: DNS
+## DNS
 
-`forge.harithkavish.com` currently resolves through Cloudflare to **GitHub
-Pages**, which 404s because no Pages site is bound to that hostname:
-
-```
-$ curl -sI https://forge.harithkavish.com/
-HTTP/2 404
-server: cloudflare
-x-github-request-id: ...      <- GitHub Pages, not Vercel
-```
-
-In Cloudflare DNS for `harithkavish.com`, change the `forge` record to what
-Vercel asks for:
-
-```
-Type: A
-Name: forge
-Value: 76.76.21.21
-Proxy: DNS only (grey cloud)
-```
-
-Vercel names the A record specifically; a `CNAME` to `cname.vercel-dns.com`
-also works for a subdomain if preferred. The proxy must be off at least until
-the certificate is issued, or the challenge fails.
-
-Then confirm:
-
-```bash
-npx vercel domains inspect forge.harithkavish.com
-```
-
-Nameservers are currently Cloudflare's (`bailey`/`rustam.ns.cloudflare.com`).
-Vercel will suggest moving them to `ns1/ns2.vercel-dns.com` — that is not
-necessary, and would move DNS for the whole apex domain off Cloudflare. The
-single A record is the smaller, correct change.
+`forge.harithkavish.com` is an `A` record to Vercel (`76.76.21.21`), DNS only, in
+the Cloudflare zone.
 
 ## Subsequent deploys
 
@@ -92,9 +58,6 @@ deploys automatically. Otherwise `npx vercel --prod` from the repo root.
 
 The redirect behaviour is the part most worth checking, because it is enforced
 in middleware rather than in the pages:
-
-Already verified against the live Vercel deployment; repeat on the custom
-domain once DNS is switched.
 
 | Check | Expected |
 |---|---|
