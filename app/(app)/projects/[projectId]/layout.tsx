@@ -7,6 +7,8 @@ import { money, pluralize, relativeTime } from "@/lib/format";
 import { BackLink, Breadcrumbs, PageHeader } from "@/components/ui/page";
 import { StatusBadge } from "@/components/ui/status";
 import { ProjectTabs } from "@/components/project/project-tabs";
+import { PlatformIcon } from "@/components/ui/platform-icon";
+import { MembershipPill, VerdictPill } from "@/components/map/bits";
 import { ExternalIcon } from "@/components/ui/icons";
 
 /**
@@ -38,19 +40,42 @@ export default async function ProjectLayout({
       </div>
 
       <PageHeader
-        eyebrow={project.status === "archived" ? "Archived project" : "Project"}
+        eyebrow={
+          project.map
+            ? `${project.map.owner ?? "Only on your PC"} · ${project.map.cluster.label}`
+            : project.status === "archived"
+              ? "Archived project"
+              : "Project"
+        }
         title={project.name}
         description={project.description}
         actions={
-          <Link href={`/resources?view=unassociated`} className="btn">
-            <ExternalIcon size={15} />
-            Assign resources
-          </Link>
+          <>
+            {project.map?.github ? (
+              <a href={project.map.github} target="_blank" rel="noopener noreferrer" className="btn">
+                <PlatformIcon name="github" size={15} />
+                GitHub
+              </a>
+            ) : null}
+            <Link href={`/resources?view=unassociated`} className="btn">
+              <ExternalIcon size={15} />
+              Assign resources
+            </Link>
+          </>
         }
       />
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <StatusBadge level={project.healthStatus} />
+        {project.map ? (
+          <>
+            <VerdictPill verdict={project.map.verdict} />
+            <MembershipPill map={project.map} />
+            {project.map.visibility ? (
+              <span className="pill pill--plain">{project.map.visibility}</span>
+            ) : null}
+          </>
+        ) : null}
         {project.environments.map((environment) => (
           <span key={environment} className="pill pill--plain">
             {environment}
@@ -67,7 +92,7 @@ export default async function ProjectLayout({
         </span>
       </div>
 
-      <ProjectTabs projectId={project.id} />
+      <ProjectTabs projectId={project.id} delivery={project.map?.kind === "repository"} />
 
       {children}
     </div>

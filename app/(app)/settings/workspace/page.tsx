@@ -13,6 +13,7 @@ import { personColor, personColorStyle } from "@/lib/color";
 import { DetailRow, SectionCard } from "@/components/ui/page";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { ColorPicker } from "@/components/settings/color-picker";
+import { MapImportForm } from "@/components/map/import-form";
 
 export const metadata: Metadata = {
   title: "Workspace settings",
@@ -36,6 +37,10 @@ export default async function WorkspaceSettingsPage() {
   ]);
 
   const color = personColor(session.userId, storedColor);
+  const mapped = projects.filter((p) => p.map);
+  const asOf = mapped.map((p) => p.map!.asOf).sort().at(-1);
+  const importedAt = mapped.map((p) => p.map!.importedAt).sort().at(-1);
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -123,6 +128,36 @@ export default async function WorkspaceSettingsPage() {
           ))
         )}
       </SectionCard>
+
+      <div id="projects-map" className="scroll-mt-6">
+        <SectionCard
+          title="Projects map"
+          description={
+            mapped.length
+              ? `${pluralize(mapped.length, "project")} from the map · facts as of ${asOf} · imported ${importedAt?.slice(0, 10)}.`
+              : "Not imported yet."
+          }
+          actions={
+            mapped.length ? (
+              <Link href="/projects" className="btn btn--sm">
+                Open
+              </Link>
+            ) : null
+          }
+        >
+          <div className="flex flex-col gap-4">
+            <p className="max-w-[72ch] text-sm leading-relaxed text-muted">
+              The map file (<span className="font-mono text-[0.8rem]">data.json</span>) lists every
+              repository and local project with its delivery chain, verdict and ecosystem
+              membership. Each entry becomes a project here. Importing again updates those projects
+              in place; a verdict or summary you changed in Forge since the last import is kept, and
+              no project is ever deleted. The file stays private: it goes into this workspace and
+              nowhere else.
+            </p>
+            <MapImportForm />
+          </div>
+        </SectionCard>
+      </div>
     </div>
   );
 }

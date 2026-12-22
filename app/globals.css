@@ -394,6 +394,21 @@ textarea:focus-visible,
     }
   }
 
+  /* --- Platform brand marks (components/ui/platform-icon.tsx) ------------
+     Same light/dark-stamp pattern: a brand icon carries its two tones as
+     inline custom properties, and the theme picks one. */
+  .brand-icon {
+    color: var(--brand-light);
+  }
+  :root[data-theme="dark"] .brand-icon {
+    color: var(--brand-dark);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand-icon {
+      color: var(--brand-dark);
+    }
+  }
+
 
   /* --- Worldview: the world itself ---------------------------------------
      Not a page of stacked sections -- a 3D Tron-style grid (world-scene.tsx,

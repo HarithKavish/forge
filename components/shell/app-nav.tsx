@@ -25,6 +25,7 @@ import {
   HomeIcon,
   IntegrationsIcon,
   MenuIcon,
+  PipelinesIcon,
   ProjectsIcon,
   ResourcesIcon,
   SettingsIcon,
@@ -213,6 +214,7 @@ export function AppNav({
   const primary: NavItem[] = [
     { label: "Home", href: "/home", icon: HomeIcon },
     { label: "Projects", href: "/projects", icon: ProjectsIcon },
+    { label: "Pipelines", href: "/pipelines", icon: PipelinesIcon },
     { label: "Resources", href: "/resources", icon: ResourcesIcon },
     { label: "Worldview", href: "/worldview", icon: WorldviewIcon },
     { label: "Integrations", href: "/integrations", icon: IntegrationsIcon },
