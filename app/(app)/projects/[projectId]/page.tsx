@@ -6,6 +6,7 @@ import {
   getProject,
   listAlerts,
   listEnvironments,
+  listProjects,
   listResources,
   listServices,
 } from "@/lib/data/queries";
@@ -17,6 +18,8 @@ import {
   SectionCard,
 } from "@/components/ui/page";
 import { StatusBadge, StatusDot } from "@/components/ui/status";
+import { MapRecord } from "@/components/map/record";
+import type { MappedProject } from "@/components/map/views";
 import { ProviderMark } from "@/components/ui/provider-mark";
 
 /**
@@ -36,11 +39,12 @@ export default async function ProjectOverviewPage({
   const project = await getProject(session.workspaceId, projectId);
   if (!project) notFound();
 
-  const [services, environments, resources, alerts] = await Promise.all([
+  const [services, environments, resources, alerts, everything] = await Promise.all([
     listServices(session.workspaceId, projectId),
     listEnvironments(session.workspaceId, projectId),
     listResources(session.workspaceId, { projectId }),
     listAlerts(session.workspaceId),
+    project.map ? listProjects(session.workspaceId) : [],
   ]);
 
   const projectAlerts = alerts.filter((a) => a.projectId === projectId);
@@ -62,6 +66,14 @@ export default async function ProjectOverviewPage({
 
   return (
     <div className="flex flex-col gap-5">
+      {project.map ? (
+        <MapRecord
+          projectId={projectId}
+          map={project.map}
+          all={everything.filter((p) => p.map) as MappedProject[]}
+        />
+      ) : null}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricTile label="Services" value={project.serviceCount} href={`/projects/${projectId}/services`} />
         <MetricTile label="Resources" value={project.resourceCount} href={`/projects/${projectId}/resources`} />

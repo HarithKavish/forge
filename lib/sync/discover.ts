@@ -43,7 +43,7 @@ const REFRESH_MARGIN_MS = 5 * 60_000;
  * `refreshCredentials` cannot do it — both fall through to using what is
  * stored, which is correct for static keys.
  */
-async function ensureFreshCredential(
+export async function ensureFreshCredential(
   accountId: string,
   adapter: ProviderAdapter<never>,
   stored: { credential: unknown; expiresAt?: Date },

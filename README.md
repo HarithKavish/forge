@@ -9,13 +9,12 @@ does: it shows which resources belong to which project, which belong to nothing
 at all, which look forgotten, what they cost, whether they're healthy, and where
 to go to manage them.
 
-Forge reads and organizes. It does not delete, terminate, or modify your
-infrastructure.
+Forge reads and organizes. It never deletes, terminates or changes your
+infrastructure. The one thing it can start is a pipeline: run a workflow, re-run
+a failed one, or choose which runners a repository uses, each by an explicit
+click. See [docs/MAP.md](docs/MAP.md).
 
-> **Status: live.** Real Google sign-in, real Postgres-backed users and
-> workspaces, running at <https://forge.harithkavish.com>. The inventory inside
-> is still sample data — provider adapters are next. See
-> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/AUTH.md](docs/AUTH.md).
+**Live at <https://forge.harithkavish.com>.**
 
 ## Stack
 
@@ -62,23 +61,27 @@ npm run dev
 app/
   login/              Google sign-in
   api/auth/           Auth.js route handler (defines the OAuth callback URL)
-  (app)/              authenticated shell — home, projects, resources,
-                      integrations, alerts, settings
+  (app)/              authenticated shell — home, projects, pipelines, resources,
+                      worldview, integrations, alerts, settings
 middleware.ts         route protection; unauthenticated requests never render
 components/
   shell/              sidebar, drawer, brand, theme toggle
   ui/                 status badges, cards, tabs, filters, tables
+  map/                the projects map: overview, delivery, systems, findings, table
+  pipelines/          live runs and the controls that start them
   project/ resource/  domain components
 lib/
   auth/               Auth.js config, session, workspace provisioning
   data/               the read API the UI talks to — swap for real queries
-  mock/               demo inventory, mirroring the domain model
+  map/                the map's record, import format and vocabulary (pure)
+  pipelines/          live GitHub Actions and CI fleet state
   db/                 Drizzle schema, client, migrations
   crypto/             credential envelope encryption
   providers/          ProviderAdapter interface + registry
 docs/ARCHITECTURE.md  design decisions and build order
 docs/AUTH.md          Google OAuth setup and the identity model
 docs/DEPLOYMENT.md    how this goes live
+docs/MAP.md           the projects map and pipelines
 docs/WORLDVIEW.md     proposed: live agent-session map (design only, not built)
 ```
 
@@ -90,16 +93,8 @@ Forge's identity model — the Google id lives only in `accounts`, while
 `users.id` is a Forge uuid that everything else hangs off. See
 [docs/AUTH.md](docs/AUTH.md).
 
-**Provider integrations are not connected.** The inventory is generated sample
-data, labelled as such in the product rather than implied to be real. These
-still work against per-device cookies so the core loop stays testable:
-
-- assigning resources to projects, services and environments
-- ignoring and archiving resources
-- creating projects
-- connecting and disconnecting simulated accounts
-
-`Settings → Preferences` resets them.
+**Providers are connected** through the adapters in `lib/providers/`; see
+[docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ## Scripts
 
