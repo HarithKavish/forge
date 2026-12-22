@@ -13,6 +13,8 @@
 
 import { z } from "zod";
 
+import { isRepositoryName } from "./repository-name";
+
 /* -------------------------------------------------------------------------- */
 /* Record stored on a project                                                  */
 /* -------------------------------------------------------------------------- */
@@ -159,6 +161,7 @@ export function isProjectMap(value: unknown): value is ProjectMap {
   return (
     v.version === 1 &&
     typeof v.key === "string" &&
+    (v.kind === "local" || (v.kind === "repository" && isRepositoryName(v.key))) &&
     typeof v.name === "string" &&
     Array.isArray(v.delivery) &&
     typeof v.verdict === "string"
@@ -263,6 +266,12 @@ export function canDispatch(entry: { step?: MapStep; workflow?: MapWorkflow }): 
 
 const str = z.string().max(4000);
 const optStr = str.nullish().transform((v) => v ?? undefined);
+/** Links are rendered as links, so only web addresses are accepted. */
+const webUrl = str.regex(/^https?:\/\//i, "must be a web address");
+const optWebUrl = z
+  .union([webUrl, z.literal("")])
+  .nullish()
+  .transform((v) => v || undefined);
 const strList = z.array(str).max(200).default([]);
 
 const runSchema = z.object({
@@ -288,7 +297,7 @@ const stepSchema = z.object({
   short: optStr,
   detail: optStr,
   where: optStr,
-  url: optStr,
+  url: optWebUrl,
   branch: optStr,
   workflow: optStr,
   run: runSchema.nullish().transform((v) => v ?? undefined),
@@ -306,11 +315,11 @@ const pipelineSchema = z.object({ label: str, steps: z.array(stepSchema).max(40)
 const lastRunSchema = runSchema.shape.last;
 
 const repoSchema = z.object({
-  id: str,
+  id: str.refine(isRepositoryName, "must be owner/name"),
   owner: str,
   name: str,
   description: optStr,
-  homepage: optStr,
+  homepage: optWebUrl,
   visibility: z.enum(["public", "private"]).optional(),
   archived: z.boolean().optional(),
   fork: z.boolean().optional(),
@@ -346,7 +355,7 @@ const repoSchema = z.object({
   action: optStr,
   notes: strList,
   urls: z
-    .array(z.object({ label: str, url: str, status: z.number().nullish() }))
+    .array(z.object({ label: str, url: webUrl, status: z.number().nullish() }))
     .max(50)
     .default([]),
   relations: z.array(z.object({ to: str, type: str })).max(100).default([]),
@@ -368,7 +377,7 @@ const repoSchema = z.object({
     .array(z.object({ icon: str, name: str, detail: optStr }))
     .max(50)
     .default([]),
-  github: optStr,
+  github: optWebUrl,
 });
 
 export const mapFileSchema = z.object({

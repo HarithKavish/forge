@@ -14,6 +14,7 @@
  * fleet (["self-hosted","fleet"]).
  */
 
+import { isRepositoryName } from "@/lib/map/repository-name";
 import {
   ProviderAuthError,
   ProviderPermissionError,
@@ -54,6 +55,18 @@ interface RawRun {
   created_at: string;
   updated_at: string;
   html_url: string;
+}
+
+/**
+ * The API path of a repository. Names can come from an imported file, and a
+ * crafted one ("a/b/../../orgs/x", "a/b?") would point a token-bearing request
+ * at another endpoint, so nothing but a plain owner/name gets through.
+ */
+function repoPath(repo: string): string {
+  if (!isRepositoryName(repo)) {
+    throw new ProviderPermissionError("That is not a GitHub repository name.", "github");
+  }
+  return `/repos/${repo}`;
 }
 
 async function call(
@@ -113,7 +126,7 @@ export async function listRecentRuns(
   perPage = 30,
   signal?: AbortSignal,
 ): Promise<WorkflowRun[]> {
-  const response = await call(token, "GET", `/repos/${repo}/actions/runs?per_page=${perPage}`, undefined, signal);
+  const response = await call(token, "GET", `${repoPath(repo)}/actions/runs?per_page=${perPage}`, undefined, signal);
   if (response.status === 404) return [];
   const data = (await response.json()) as { workflow_runs?: RawRun[] };
   return (data.workflow_runs ?? []).map((r) => ({
@@ -141,7 +154,7 @@ export async function dispatchWorkflow(
   const response = await call(
     token,
     "POST",
-    `/repos/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
+    `${repoPath(repo)}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
     { ref },
   );
   if (response.status === 404) {
@@ -150,7 +163,7 @@ export async function dispatchWorkflow(
 }
 
 export async function rerunFailedJobs(token: string, repo: string, runId: number): Promise<void> {
-  const response = await call(token, "POST", `/repos/${repo}/actions/runs/${runId}/rerun-failed-jobs`);
+  const response = await call(token, "POST", `${repoPath(repo)}/actions/runs/${runId}/rerun-failed-jobs`);
   if (response.status === 404) {
     throw new ProviderPermissionError("GitHub no longer has that run.", "github");
   }
@@ -158,7 +171,7 @@ export async function rerunFailedJobs(token: string, repo: string, runId: number
 
 /** The repository's RUNS_ON variable, or null when it is not set (GitHub's runners). */
 export async function getRunsOn(token: string, repo: string, signal?: AbortSignal): Promise<string | null> {
-  const response = await call(token, "GET", `/repos/${repo}/actions/variables/RUNS_ON`, undefined, signal);
+  const response = await call(token, "GET", `${repoPath(repo)}/actions/variables/RUNS_ON`, undefined, signal);
   if (response.status === 404) return null;
   const data = (await response.json()) as { value?: string };
   return data.value ?? null;
@@ -169,7 +182,7 @@ export async function getRepositoryFacts(
   token: string,
   repo: string,
 ): Promise<{ owner: string; private: boolean; fork: boolean } | null> {
-  const response = await call(token, "GET", `/repos/${repo}`);
+  const response = await call(token, "GET", `${repoPath(repo)}`);
   if (response.status === 404) return null;
   const data = (await response.json()) as { owner?: { login?: string }; private?: boolean; fork?: boolean };
   return { owner: data.owner?.login ?? "", private: data.private === true, fork: data.fork !== false };
@@ -181,7 +194,7 @@ export async function getCiVariables(
   repo: string,
   signal?: AbortSignal,
 ): Promise<{ runsOn: string | null; deployVia: string | null }> {
-  const response = await call(token, "GET", `/repos/${repo}/actions/variables?per_page=30`, undefined, signal);
+  const response = await call(token, "GET", `${repoPath(repo)}/actions/variables?per_page=30`, undefined, signal);
   if (response.status === 404) return { runsOn: null, deployVia: null };
   const data = (await response.json()) as { variables?: { name: string; value: string }[] };
   const value = (name: string) => data.variables?.find((v) => v.name === name)?.value ?? null;
@@ -215,7 +228,7 @@ export async function getFleetPipeline(
   const response = await call(
     token,
     "GET",
-    `/repos/${repo}/commits/${encodeURIComponent(branch)}/status?per_page=100`,
+    `${repoPath(repo)}/commits/${encodeURIComponent(branch)}/status?per_page=100`,
     undefined,
     signal,
   );
@@ -236,14 +249,14 @@ export async function getFleetPipeline(
 /** Set RUNS_ON, or delete it with null so the workflows fall back to GitHub's runners. */
 export async function setRunsOn(token: string, repo: string, value: string | null): Promise<void> {
   if (value === null) {
-    await call(token, "DELETE", `/repos/${repo}/actions/variables/RUNS_ON`);
+    await call(token, "DELETE", `${repoPath(repo)}/actions/variables/RUNS_ON`);
     return;
   }
   const existing = await getRunsOn(token, repo);
   if (existing === null) {
-    await call(token, "POST", `/repos/${repo}/actions/variables`, { name: "RUNS_ON", value });
+    await call(token, "POST", `${repoPath(repo)}/actions/variables`, { name: "RUNS_ON", value });
   } else {
-    await call(token, "PATCH", `/repos/${repo}/actions/variables/RUNS_ON`, { name: "RUNS_ON", value });
+    await call(token, "PATCH", `${repoPath(repo)}/actions/variables/RUNS_ON`, { name: "RUNS_ON", value });
   }
 }
 
